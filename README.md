@@ -19,3 +19,22 @@ pixi run python scripts/run_experiment.py
 
 Artifacts are written to `artifacts/`: time-series overlays, phase portrait, learned drag curve, and error curves.
 
+## Repository layout
+
+- `ude/types.py` - minimal protocols and dataclasses for dynamics, observation, and trajectories
+- `ude/integrators.py` - fixed-step RK4 integrator + rollout helper
+- `ude/systems.py` - system builders (damped oscillator with nonlinear drag), observation functions
+- `ude/models.py` - UDE wrapper, residual MLP, black-box ODE baseline
+- `ude/data.py` - synthetic trajectory generation and dataset
+- `ude/train.py` - generic training loop
+- `ude/eval.py` - evaluation helpers and metrics
+- `ude/plots.py` - plotting utilities for the demo
+- `ude/registry.py` - lightweight registry for systems/models
+- `scripts/run_experiment.py` - single entry point to run the full demo
+
+## Notes
+
+- Uses only PyTorch, Matplotlib, and TQDM; no external ODE solvers.
+- Rollouts use a differentiable, batch-friendly RK4 integrator.
+- All components share simple call signatures so systems and models can be swapped easily.
+
