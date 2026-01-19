@@ -2038,11 +2038,7 @@ packages:
 - pypi: ./
   name: ude-demo
   version: 0.1.0
-  sha256: 49a295d89103f5aa0dcf90168d1173556153fadb58e81ea969f6ecb9f074c1a8
-  requires_dist:
-  - torch>=2.1.0
-  - matplotlib>=3.7.0
-  - tqdm>=4.66.0
+  sha256: 2650108e54815bea72992190f67939967bc20156a15f09ae3d93435e348b4163
   requires_python: '>=3.9'
 - conda: https://conda.anaconda.org/conda-forge/linux-64/wayland-1.24.0-hd6090a7_1.conda
   sha256: 3aa04ae8e9521d9b56b562376d944c3e52b69f9d2a0667f77b8953464822e125

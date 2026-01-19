@@ -1,3 +1,6 @@
+# Repo
+artifacts/models
+
 # pixi environments
 .pixi/*
 !.pixi/config.toml
