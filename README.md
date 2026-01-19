@@ -1,12 +1,12 @@
-# Hybrid-ML to Black Box: Sci-ML Modeling Comparison
+# Hybrid-ML to Black Box: SciML Modeling Comparison
 
-Lightweight, end-to-end demo of gray-box modeling with a Universal Differential Equation (UDE). We generate noisy, synthetic data from a damped oscillator with missing nonlinear drag, then compare three models:
+Lightweight, end-to-end demo of gray-box modeling with a Universal Differential Equation (UDE). We generate noisy, synthetic data from a damped oscillator with nonlinear drag, then compare three models:
 
-1. Mechanistic-only: known physics of the damped oscillator.
+1. Mechanistic-only: known physics of the damped oscillator *without* the drag term.
 2. Black-box: neural ODE surrogate of the full dynamics.
 3. UDE: partial known physics plus a learned residual term for the missing dynamics (drag).
 
-The focus is on data efficiency and long-horizon stability rather than benchmark scores.
+The focus is on data efficiency and long-horizon stability rather than benchmark scores. 
 
 ## Quickstart
 
@@ -18,6 +18,18 @@ pixi run python scripts/run_experiment.py
 ```
 
 Artifacts are written to `artifacts/`: time-series overlays, phase portrait, learned drag curve, and error curves.
+
+If you have run `scripts/run_experiment.py` once before, the models will be saved to file and you can instead run 
+
+```bash
+pixi run python scripts/run_experiment.py --use-saved
+```
+
+
+## Results
+As you might have expected, not modeling the missing forces at all results in the worst performance, while only learning the missing drag force (instead of all forces) shows the best performance. 
+
+![Time Series plot comparing the three models](artifacts/time_series.png)
 
 ## Repository layout
 
