@@ -19,7 +19,7 @@ pixi run python scripts/run_experiment.py
 
 Artifacts are written to `artifacts/`: time-series overlays, phase portrait, learned drag curve, and error curves.
 
-If you have run `scripts/run_experiment.py` once before, the models will be saved to file and you can instead run 
+If you would instead like to generate the artifacts with the saved models and you can instead run 
 
 ```bash
 pixi run python scripts/run_experiment.py --use-saved
