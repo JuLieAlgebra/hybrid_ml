@@ -73,13 +73,17 @@ def main():
     missing_fn = nonlinear_drag_term(system_cfg.drag_a, system_cfg.drag_b, system_cfg.drag_d)
 
     # Time grids
+    # Both time horizons start at t=0.0 and go to their respective horizon. Trajectories generated
+    # independently.
     t_train, t_test = make_time_grids(train_horizon=10.0, test_horizon=20.0, dt=0.05)
 
     # Data
+    train_noise = 0.01
+    test_noise = 0.01
     x0_train = sample_initial_conditions(batch_size=64, pos_range=(-2, 2), vel_range=(-2, 2))
     x0_test = sample_initial_conditions(batch_size=64, pos_range=(-3, 3), vel_range=(-3, 3))
-    train_batch = generate_batch(system.true_f, obs_fn, x0_train, t_train, noise_std=0.02)
-    test_batch = generate_batch(system.true_f, obs_fn, x0_test, t_test, noise_std=0.0)
+    train_batch = generate_batch(system.true_f, obs_fn, x0_train, t_train, noise_std=train_noise)
+    test_batch = generate_batch(system.true_f, obs_fn, x0_test, t_test, noise_std=test_noise)
     train_loader = DataLoader(TrajectoryDataset([train_batch]), batch_size=None, shuffle=False)
 
     # Models
