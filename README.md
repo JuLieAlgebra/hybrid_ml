@@ -8,6 +8,18 @@ Lightweight, end-to-end demo of gray-box modeling with a Universal Differential 
 
 The focus is on data efficiency and long-horizon stability rather than benchmark scores. 
 
+
+## Results
+As you might have expected, not modeling the missing forces at all results in the worst performance, while only learning the missing drag force (instead of all forces) shows the best performance. 
+
+![Time Series plot comparing the three models](artifacts/time_series.png)
+
+In fact, we can see this more clearly in the phase portrait of the test data:
+![Phase portrait plot comparing the three models](artifacts/phase_portrait.png)
+
+For this simple system, we can also visualize the dynamics of the model predictions:
+![Oscillator gif](artifacts/animations/oscillator_grid.gif)
+
 ## Quickstart
 
 Ensure you have `pixi` installed and then: 
@@ -24,18 +36,6 @@ If you would instead like to generate the artifacts with the saved models and yo
 ```bash
 pixi run python scripts/run_experiment.py --use-saved
 ```
-
-
-## Results
-As you might have expected, not modeling the missing forces at all results in the worst performance, while only learning the missing drag force (instead of all forces) shows the best performance. 
-
-![Time Series plot comparing the three models](artifacts/time_series.png)
-
-In fact, we can see this more clearly in the phase portrait of the test data:
-![Phase portrait plot comparing the three models](artifacts/phase_portrait.png)
-
-For this simple system, we can also visualize the dynamics of the model predictions:
-![Oscillator gif](artifacts/animations/oscillator_grid.gif)
 
 ## Repository layout
 
