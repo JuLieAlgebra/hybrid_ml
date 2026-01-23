@@ -34,6 +34,9 @@ As you might have expected, not modeling the missing forces at all results in th
 In fact, we can see this more clearly in the phase portrait of the test data:
 ![Phase portrait plot comparing the three models](artifacts/phase_portrait.png)
 
+For this simple system, we can also visualize the dynamics of the model predictions:
+![Oscillator gif](artifacts/animations/oscillator_grid.gif)
+
 ## Repository layout
 
 - `ude/types.py` - minimal protocols and dataclasses for dynamics, observation, and trajectories
