@@ -7,7 +7,7 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import trange
 
-from ude import plots
+from ude import animations, plots
 from ude.data import TrajectoryDataset, generate_batch, sample_initial_conditions
 from ude.eval import compare_models, horizon_error
 from ude.registry import MODELS, SYSTEMS
@@ -116,6 +116,19 @@ def main():
     y_true = test_batch.y[0].cpu()
     ts_predictions = {name: res["y_hat"][0] for name, res in results.items()}
     plots.plot_time_series(t_plot, y_true, ts_predictions, artifacts / "time_series.png")
+
+    # Animated rollouts (2x2 grid)
+    if test_batch.x_true is not None:
+        true_rollout = test_batch.x_true[0].cpu()
+    else:
+        true_rollout = None
+    rollout_predictions = {name: res["x_hat"][0] for name, res in results.items()}
+    animations.animate_oscillator_grid(
+        t_plot,
+        rollout_predictions,
+        artifacts / "animations" / "oscillator_grid.gif",
+        true_rollout=true_rollout,
+    )
 
     # Phase portrait
     if test_batch.x_true is not None:
