@@ -66,6 +66,7 @@ def animate_oscillator_grid(
     }
 
     fig, axes = plt.subplots(2, 2, figsize=(8, 6), sharex=True, sharey=True)
+    fig.suptitle('Dampened Oscillator: All Models vs True Physics', fontsize=20)
     axes = axes.ravel()
 
     trail_lines = []
@@ -91,7 +92,7 @@ def animate_oscillator_grid(
             xs = traj[start : frame_idx + 1, 0]
             ys = np.zeros_like(xs)
             trail_line.set_data(xs, ys)
-            point_marker.set_data(traj[frame_idx, 0], 0.0)
+            point_marker.set_data([traj[frame_idx, 0]], [0.0])
             artists.extend([trail_line, point_marker])
         time_text.set_text(f"t = {t_cpu[frame_idx]:.2f}")
         artists.append(time_text)
