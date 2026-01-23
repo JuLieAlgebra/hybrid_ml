@@ -31,6 +31,9 @@ As you might have expected, not modeling the missing forces at all results in th
 
 ![Time Series plot comparing the three models](artifacts/time_series.png)
 
+In fact, we can see this more clearly in the phase portrait of the test data:
+![Phase portrait plot comparing the three models](artifacts/phase_portrait.png)
+
 ## Repository layout
 
 - `ude/types.py` - minimal protocols and dataclasses for dynamics, observation, and trajectories
