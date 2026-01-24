@@ -54,6 +54,7 @@ class UDE(nn.Module):
             self.residual_mask = None
 
     def forward(self, t: Tensor, x: Tensor) -> Tensor:
+        """Known physics can have a time-dependence, but the modeled drag does not."""
         known_dx = self.known_f(t, x)
         residual = self.residual_net(x)
         if self.residual_mask is not None:

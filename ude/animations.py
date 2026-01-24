@@ -25,7 +25,7 @@ def _extract_trajs(rollouts: Dict[str, Tensor], true_rollout: Tensor | None) -> 
         true_traj = _prepare_traj(true_rollout)
     return [
         ("true", true_traj),
-        ("mechanistic", _prepare_traj(rollouts["mechanistic"])),
+        ("partial_physics", _prepare_traj(rollouts["partial_physics"])),
         ("blackbox", _prepare_traj(rollouts["blackbox"])),
         ("ude", _prepare_traj(rollouts["ude"])),
     ]
@@ -60,7 +60,7 @@ def animate_oscillator_grid(
 
     colors = {
         "true": "black",
-        "mechanistic": "#1f77b4",
+        "partial_physics": "#1f77b4",
         "blackbox": "#ff7f0e",
         "ude": "#2ca02c",
     }
