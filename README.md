@@ -2,12 +2,17 @@
 
 Lightweight, end-to-end demo of gray-box modeling with a Universal Differential Equation (UDE). We generate noisy, synthetic data from a damped oscillator with nonlinear drag, then compare three models:
 
-1. Mechanistic-only: known physics of the damped oscillator *without* the drag term.
+1. Partial Physics: known physics of the damped oscillator *without* the drag term.
 2. Black-box: neural ODE surrogate of the full dynamics.
 3. UDE: partial known physics plus a learned residual term for the missing dynamics (drag).
 
 The focus is on data efficiency and long-horizon stability rather than benchmark scores. 
 
+## Table of Contents
+- [Results](#results)
+- [Quickstart](#quickstart)
+- [Repository layout](#repository-layout)
+- [Notes](#notes)
 
 ## Results
 As you might have expected, not modeling the missing forces at all results in the worst performance, while only learning the missing drag force (instead of all forces) shows the best performance. 
@@ -55,4 +60,3 @@ pixi run python scripts/run_experiment.py --use-saved
 - Uses only PyTorch, Matplotlib, and TQDM; no external ODE solvers.
 - Rollouts use a differentiable, batch-friendly RK4 integrator.
 - All components share simple call signatures so systems and models can be swapped easily.
-

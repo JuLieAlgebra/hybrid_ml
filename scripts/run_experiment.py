@@ -87,7 +87,7 @@ def main():
     train_loader = DataLoader(TrajectoryDataset([train_batch]), batch_size=None, shuffle=False)
 
     # Models
-    mechanistic = MODELS["mechanistic"](system)
+    partial_physics = MODELS["partial_physics"](system)
     blackbox = MODELS["blackbox"](system)
     ude_model = MODELS["ude"](system)
 
@@ -108,7 +108,7 @@ def main():
         print("Loaded saved UDE model.")
 
     # Evaluation
-    models = {"mechanistic": mechanistic, "blackbox": blackbox, "ude": ude_model}
+    models = {"partial_physics": partial_physics, "blackbox": blackbox, "ude": ude_model}
     results = compare_models(models, test_batch, obs_fn, device)
 
     # Plot time series for a single trajectory

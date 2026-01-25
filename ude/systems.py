@@ -31,7 +31,7 @@ def nonlinear_drag_term(a: float = 0.6, b: float = 2.0, d: float = 0.15) -> Dyna
     """Nonlinear drag applied to the acceleration component."""
 
     def missing(t: Tensor, x: Tensor) -> Tensor:
-        vel = x[..., 1]
+        vel = x[..., 1] 
         drag = -a * torch.tanh(b * vel) - d * vel * vel.abs()
         zeros = torch.zeros_like(vel)
         return torch.stack([zeros, drag], dim=-1)
@@ -75,6 +75,7 @@ def build_damped_oscillator(config: Optional[OscillatorConfig] = None) -> System
 
     missing = nonlinear_drag_term(cfg.drag_a, cfg.drag_b, cfg.drag_d)
     true_f = add_missing_term(known_f, missing)
+    
     return SystemBundle(
         known_f=known_f,
         true_f=true_f,

@@ -12,7 +12,7 @@ SystemBuilder = Callable[[OscillatorConfig | None], SystemBundle]
 ModelBuilder = Callable[[SystemBundle], torch.nn.Module]
 
 
-def build_mechanistic_model(system: SystemBundle) -> torch.nn.Module:
+def build_partial_physics_model(system: SystemBundle) -> torch.nn.Module:
     return FunctionalDynamics(system.known_f)
 
 
@@ -31,8 +31,7 @@ SYSTEMS: Dict[str, SystemBuilder] = {
 }
 
 MODELS: Dict[str, ModelBuilder] = {
-    "mechanistic": build_mechanistic_model,
+    "partial_physics": build_partial_physics_model,
     "blackbox": build_blackbox_model,
     "ude": build_ude_model,
 }
-
