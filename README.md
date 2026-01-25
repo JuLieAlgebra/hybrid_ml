@@ -52,6 +52,7 @@ pixi run python scripts/run_experiment.py --use-saved
 - `ude/train.py` - generic training loop
 - `ude/eval.py` - evaluation helpers and metrics
 - `ude/plots.py` - plotting utilities for the demo
+- `ude/animations.py` - animation utilities for the demo
 - `ude/registry.py` - lightweight registry for systems/models
 - `scripts/run_experiment.py` - single entry point to run the full demo
 
