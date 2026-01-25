@@ -45,10 +45,14 @@ def train_epoch(
 
 
 @torch.no_grad()
-def evaluate_model(model: nn.Module, batch: TrajectoryBatch, obs_fn: ObservationFn, device: torch.device) -> torch.Tensor:
+def evaluate_model(
+    model: nn.Module,
+    batch: TrajectoryBatch,
+    obs_fn: ObservationFn,
+    device: torch.device,
+) -> torch.Tensor:
     """Return predicted observations for a single batch."""
     t = batch.t.to(device)
     x0 = batch.x0.to(device)
     x_hat = rollout(model, x0, t)
     return obs_fn(x_hat)
-

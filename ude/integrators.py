@@ -37,4 +37,3 @@ def rollout(f: DynamicsFn, x0: Tensor, t: Tensor) -> Tensor:
         x = rk4_step(f, t[i], x, dt)
         traj.append(x)
     return torch.stack(traj, dim=1)
-

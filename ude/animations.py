@@ -16,7 +16,9 @@ def _prepare_traj(x: Tensor) -> np.ndarray:
     return x.detach().cpu().numpy()
 
 
-def _extract_trajs(rollouts: Dict[str, Tensor], true_rollout: Tensor | None) -> Iterable[Tuple[str, np.ndarray]]:
+def _extract_trajs(
+    rollouts: Dict[str, Tensor], true_rollout: Tensor | None
+) -> Iterable[Tuple[str, np.ndarray]]:
     if true_rollout is None:
         if "true" not in rollouts:
             raise ValueError("Need a true rollout for the known-physics panel.")
@@ -66,15 +68,15 @@ def animate_oscillator_grid(
     }
 
     fig, axes = plt.subplots(2, 2, figsize=(8, 6), sharex=True, sharey=True)
-    fig.suptitle('Dampened Oscillator: All Models vs True Physics', fontsize=20)
+    fig.suptitle("Dampened Oscillator: All Models vs True Physics", fontsize=20)
     axes = axes.ravel()
 
     trail_lines = []
     point_markers = []
     for ax, (name, _) in zip(axes, series):
         ax.axhline(0.0, color="#999999", linewidth=1.0, alpha=0.6)
-        trail_line, = ax.plot([], [], color=colors.get(name, "black"), linewidth=2)
-        point_marker, = ax.plot([], [], marker="o", color=colors.get(name, "black"))
+        (trail_line,) = ax.plot([], [], color=colors.get(name, "black"), linewidth=2)
+        (point_marker,) = ax.plot([], [], marker="o", color=colors.get(name, "black"))
         ax.set_xlim(x_min, x_max)
         ax.set_ylim(-1.0, 1.0)
         ax.set_yticks([])
@@ -87,7 +89,9 @@ def animate_oscillator_grid(
 
     def update(frame_idx: int):
         artists = []
-        for (name, traj), trail_line, point_marker in zip(series, trail_lines, point_markers):
+        for (name, traj), trail_line, point_marker in zip(
+            series, trail_lines, point_markers
+        ):
             start = max(0, frame_idx - trail + 1)
             xs = traj[start : frame_idx + 1, 0]
             ys = np.zeros_like(xs)

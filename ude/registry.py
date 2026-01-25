@@ -21,7 +21,9 @@ def build_blackbox_model(system: SystemBundle, hidden: int = 64) -> torch.nn.Mod
 
 
 def build_ude_model(system: SystemBundle, hidden: int = 64) -> torch.nn.Module:
-    residual_net = ResidualMLP(in_dim=system.state_dim, out_dim=system.state_dim, hidden=hidden)
+    residual_net = ResidualMLP(
+        in_dim=system.state_dim, out_dim=system.state_dim, hidden=hidden
+    )
     residual_mask = torch.tensor([0.0, 1.0])  # only learn drag / acceleration
     return UDE(system.known_f, residual_net, residual_mask=residual_mask)
 

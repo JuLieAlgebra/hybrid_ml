@@ -32,7 +32,7 @@ class BlackBoxODE(nn.Module):
         super().__init__()
         self.model = ResidualMLP(in_dim=state_dim, out_dim=state_dim, hidden=hidden)
 
-    def forward(self, t: Tensor, x: Tensor) -> Tensor:  
+    def forward(self, t: Tensor, x: Tensor) -> Tensor:
         return self.model(x)
 
 
@@ -72,6 +72,5 @@ class FunctionalDynamics(nn.Module):
         super().__init__()
         self.f = f
 
-    def forward(self, t: Tensor, x: Tensor) -> Tensor:  
+    def forward(self, t: Tensor, x: Tensor) -> Tensor:
         return self.f(t, x)
-

@@ -57,4 +57,3 @@ def sample_initial_conditions(
     pos = torch.empty(batch_size, 1, device=device).uniform_(*pos_range)
     vel = torch.empty(batch_size, 1, device=device).uniform_(*vel_range)
     return torch.cat([pos, vel], dim=-1)
-

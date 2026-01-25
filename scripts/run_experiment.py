@@ -15,7 +15,9 @@ from ude.systems import OscillatorConfig, nonlinear_drag_term
 from ude.train import train_epoch
 
 
-def make_time_grids(train_horizon: float = 10.0, test_horizon: float = 20.0, dt: float = 0.05):
+def make_time_grids(
+    train_horizon: float = 10.0, test_horizon: float = 20.0, dt: float = 0.05
+):
     t_train = torch.arange(0.0, train_horizon + 1e-9, dt)
     t_test = torch.arange(0.0, test_horizon + 1e-9, dt)
     return t_train, t_test
@@ -70,7 +72,9 @@ def main():
     system_cfg = OscillatorConfig(forcing_amps=(0.5, 0.3), forcing_freqs=(0.5, 1.0))
     system = SYSTEMS["oscillator"](system_cfg)
     obs_fn = system.obs_fn
-    missing_fn = nonlinear_drag_term(system_cfg.drag_a, system_cfg.drag_b, system_cfg.drag_d)
+    missing_fn = nonlinear_drag_term(
+        system_cfg.drag_a, system_cfg.drag_b, system_cfg.drag_d
+    )
 
     # Time grids
     # Both time horizons start at t=0.0 and go to their respective horizon. Trajectories generated
@@ -80,11 +84,21 @@ def main():
     # Data
     train_noise = 0.01
     test_noise = 0.01
-    x0_train = sample_initial_conditions(batch_size=64, pos_range=(-2, 2), vel_range=(-2, 2))
-    x0_test = sample_initial_conditions(batch_size=64, pos_range=(-3, 3), vel_range=(-3, 3))
-    train_batch = generate_batch(system.true_f, obs_fn, x0_train, t_train, noise_std=train_noise)
-    test_batch = generate_batch(system.true_f, obs_fn, x0_test, t_test, noise_std=test_noise)
-    train_loader = DataLoader(TrajectoryDataset([train_batch]), batch_size=None, shuffle=False)
+    x0_train = sample_initial_conditions(
+        batch_size=64, pos_range=(-2, 2), vel_range=(-2, 2)
+    )
+    x0_test = sample_initial_conditions(
+        batch_size=64, pos_range=(-3, 3), vel_range=(-3, 3)
+    )
+    train_batch = generate_batch(
+        system.true_f, obs_fn, x0_train, t_train, noise_std=train_noise
+    )
+    test_batch = generate_batch(
+        system.true_f, obs_fn, x0_test, t_test, noise_std=test_noise
+    )
+    train_loader = DataLoader(
+        TrajectoryDataset([train_batch]), batch_size=None, shuffle=False
+    )
 
     # Models
     partial_physics = MODELS["partial_physics"](system)
@@ -94,28 +108,42 @@ def main():
     # Training (or load saved)
     model_dir = artifacts / "models"
     blackbox.to(device)
-    if not (args.use_saved and maybe_load_model(blackbox, model_dir / "blackbox.pt", device)):
-        blackbox = train_model(blackbox, train_loader, obs_fn, device, lr=2e-3, epochs=250)
+    if not (
+        args.use_saved and maybe_load_model(blackbox, model_dir / "blackbox.pt", device)
+    ):
+        blackbox = train_model(
+            blackbox, train_loader, obs_fn, device, lr=2e-3, epochs=250
+        )
         save_model(blackbox, model_dir / "blackbox.pt")
     else:
         print("Loaded saved blackbox model.")
 
     ude_model.to(device)
-    if not (args.use_saved and maybe_load_model(ude_model, model_dir / "ude.pt", device)):
-        ude_model = train_model(ude_model, train_loader, obs_fn, device, lr=2e-3, epochs=250)
+    if not (
+        args.use_saved and maybe_load_model(ude_model, model_dir / "ude.pt", device)
+    ):
+        ude_model = train_model(
+            ude_model, train_loader, obs_fn, device, lr=2e-3, epochs=250
+        )
         save_model(ude_model, model_dir / "ude.pt")
     else:
         print("Loaded saved UDE model.")
 
     # Evaluation
-    models = {"partial_physics": partial_physics, "blackbox": blackbox, "ude": ude_model}
+    models = {
+        "partial_physics": partial_physics,
+        "blackbox": blackbox,
+        "ude": ude_model,
+    }
     results = compare_models(models, test_batch, obs_fn, device)
 
     # Plot time series for a single trajectory
     t_plot = t_test
     y_true = test_batch.y[0].cpu()
     ts_predictions = {name: res["y_hat"][0] for name, res in results.items()}
-    plots.plot_time_series(t_plot, y_true, ts_predictions, artifacts / "time_series.png")
+    plots.plot_time_series(
+        t_plot, y_true, ts_predictions, artifacts / "time_series.png"
+    )
 
     # Animated rollouts (2x2 grid)
     if test_batch.x_true is not None:
@@ -134,7 +162,9 @@ def main():
     if test_batch.x_true is not None:
         x_true = test_batch.x_true[0].cpu()
         phase_predictions = {name: res["x_hat"][0] for name, res in results.items()}
-        plots.plot_phase_portrait(x_true, phase_predictions, artifacts / "phase_portrait.png")
+        plots.plot_phase_portrait(
+            x_true, phase_predictions, artifacts / "phase_portrait.png"
+        )
 
     # Learned missing term curve (UDE only)
     if hasattr(ude_model, "residual_net"):
