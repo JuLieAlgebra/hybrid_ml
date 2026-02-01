@@ -13,6 +13,7 @@ def generate_batch(
     true_f: DynamicsFn,
     obs_fn: ObservationFn,
     x0: Tensor,
+    params: Tensor,
     t: Tensor,
     noise_std: float = 0.0,
 ) -> TrajectoryBatch:
@@ -23,15 +24,16 @@ def generate_batch(
         true_f: true system dynamics
         obs_fn: observation function
         x0: initial states [B, state_dim]
+        params: system params [B, param_dim]
         t: time grid [T]
         noise_std: observation noise std
     """
     with torch.no_grad():
-        x_true = rollout(true_f, x0, t)
+        x_true = rollout(true_f, x0, t, params)
         y = obs_fn(x_true)
         if noise_std > 0:
             y = y + noise_std * torch.randn_like(y)
-    return TrajectoryBatch(t=t, x0=x0, y=y, x_true=x_true)
+    return TrajectoryBatch(t=t, x0=x0, params=params, y=y, x_true=x_true)
 
 
 class TrajectoryDataset(Dataset[TrajectoryBatch]):
@@ -57,3 +59,15 @@ def sample_initial_conditions(
     pos = torch.empty(batch_size, 1, device=device).uniform_(*pos_range)
     vel = torch.empty(batch_size, 1, device=device).uniform_(*vel_range)
     return torch.cat([pos, vel], dim=-1)
+
+
+def sample_system_params(
+    batch_size: int,
+    mass_range: tuple[float, float] = (0.5, 2.0),
+    spring_range: tuple[float, float] = (0.5, 2.0),
+    device: torch.device | None = None,
+) -> Tensor:
+    """Uniformly sample system parameters [mass, spring_k]."""
+    mass = torch.empty(batch_size, 1, device=device).uniform_(*mass_range)
+    spring_k = torch.empty(batch_size, 1, device=device).uniform_(*spring_range)
+    return torch.cat([mass, spring_k], dim=-1)

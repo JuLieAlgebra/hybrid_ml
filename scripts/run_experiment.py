@@ -8,7 +8,12 @@ from torch.utils.data import DataLoader
 from tqdm import trange
 
 from ude import animations, plots
-from ude.data import TrajectoryDataset, generate_batch, sample_initial_conditions
+from ude.data import (
+    TrajectoryDataset,
+    generate_batch,
+    sample_initial_conditions,
+    sample_system_params,
+)
 from ude.eval import compare_models, horizon_error
 from ude.registry import MODELS, SYSTEMS
 from ude.systems import OscillatorConfig, nonlinear_drag_term
@@ -84,17 +89,24 @@ def main():
     # Data
     train_noise = 0.01
     test_noise = 0.01
+    batch_size = 64
     x0_train = sample_initial_conditions(
-        batch_size=64, pos_range=(-2, 2), vel_range=(-2, 2)
+        batch_size=batch_size, pos_range=(-2, 2), vel_range=(-2, 2)
     )
     x0_test = sample_initial_conditions(
-        batch_size=64, pos_range=(-3, 3), vel_range=(-3, 3)
+        batch_size=batch_size, pos_range=(-3, 3), vel_range=(-3, 3)
+    )
+    params_train = sample_system_params(
+        batch_size=batch_size, mass_range=(0.5, 2.0), spring_range=(0.5, 2.0)
+    )
+    params_test = sample_system_params(
+        batch_size=batch_size, mass_range=(0.5, 2.0), spring_range=(0.5, 2.0)
     )
     train_batch = generate_batch(
-        system.true_f, obs_fn, x0_train, t_train, noise_std=train_noise
+        system.true_f, obs_fn, x0_train, params_train, t_train, noise_std=train_noise
     )
     test_batch = generate_batch(
-        system.true_f, obs_fn, x0_test, t_test, noise_std=test_noise
+        system.true_f, obs_fn, x0_test, params_test, t_test, noise_std=test_noise
     )
     train_loader = DataLoader(
         TrajectoryDataset([train_batch]), batch_size=None, shuffle=False
@@ -174,6 +186,7 @@ def main():
             missing_fn,
             artifacts / "missing_term.png",
             mask=mask.cpu() if mask is not None else None,
+            params=params_train.mean(dim=0).cpu(),
         )
 
     # Horizon error curve

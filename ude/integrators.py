@@ -7,16 +7,16 @@ import torch
 from .types import DynamicsFn, Tensor
 
 
-def rk4_step(f: DynamicsFn, t: Tensor, x: Tensor, dt: float) -> Tensor:
+def rk4_step(f: DynamicsFn, t: Tensor, x: Tensor, dt: float, p: Tensor) -> Tensor:
     """Single fixed-step RK4 update."""
-    k1 = f(t, x)
-    k2 = f(t + 0.5 * dt, x + 0.5 * dt * k1)
-    k3 = f(t + 0.5 * dt, x + 0.5 * dt * k2)
-    k4 = f(t + dt, x + dt * k3)
+    k1 = f(t, x, p)
+    k2 = f(t + 0.5 * dt, x + 0.5 * dt * k1, p)
+    k3 = f(t + 0.5 * dt, x + 0.5 * dt * k2, p)
+    k4 = f(t + dt, x + dt * k3, p)
     return x + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
 
 
-def rollout(f: DynamicsFn, x0: Tensor, t: Tensor) -> Tensor:
+def rollout(f: DynamicsFn, x0: Tensor, t: Tensor, p: Tensor) -> Tensor:
     """
     Roll out dynamics over time vector t using fixed-step RK4.
 
@@ -34,6 +34,6 @@ def rollout(f: DynamicsFn, x0: Tensor, t: Tensor) -> Tensor:
     x = x0
     for i in range(t.shape[0] - 1):
         dt = (t[i + 1] - t[i]).item()
-        x = rk4_step(f, t[i], x, dt)
+        x = rk4_step(f, t[i], x, dt, p)
         traj.append(x)
     return torch.stack(traj, dim=1)

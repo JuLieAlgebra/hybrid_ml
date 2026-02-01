@@ -30,9 +30,10 @@ def train_epoch(
     for batch in loader:
         t = batch.t.to(device)
         x0 = batch.x0.to(device)
+        params = batch.params.to(device)
         y = batch.y.to(device)
         optimizer.zero_grad()
-        x_hat = rollout(model, x0, t)
+        x_hat = rollout(model, x0, t, params)
         y_hat = obs_fn(x_hat)
         loss = mse_loss(batch, y_hat, y)
         if extra_loss is not None:
@@ -54,5 +55,6 @@ def evaluate_model(
     """Return predicted observations for a single batch."""
     t = batch.t.to(device)
     x0 = batch.x0.to(device)
-    x_hat = rollout(model, x0, t)
+    params = batch.params.to(device)
+    x_hat = rollout(model, x0, t, params)
     return obs_fn(x_hat)

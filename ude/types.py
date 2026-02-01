@@ -12,9 +12,9 @@ Tensor = torch.Tensor
 
 @runtime_checkable
 class DynamicsFn(Protocol):
-    """Callable dynamics: f(t, x) -> dx with shapes matching x."""
+    """Callable dynamics: f(t, x, p) -> dx with shapes matching x."""
 
-    def __call__(self, t: Tensor, x: Tensor) -> Tensor: ...
+    def __call__(self, t: Tensor, x: Tensor, p: Tensor) -> Tensor: ...
 
 
 @runtime_checkable
@@ -28,6 +28,7 @@ class ObservationFn(Protocol):
 class TrajectoryBatch:
     t: Tensor  # [T]
     x0: Tensor  # [B, state_dim]
+    params: Tensor  # [B, param_dim]
     y: Tensor  # [B, T, obs_dim]
     x_true: Tensor | None = None  # [B, T, state_dim]
 
@@ -39,3 +40,4 @@ class SystemBundle:
     obs_fn: ObservationFn
     state_dim: int
     obs_dim: int
+    param_dim: int
