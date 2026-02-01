@@ -61,6 +61,8 @@ class OscillatorConfig:
     drag_a: float = 0.6
     drag_b: float = 2.0
     drag_d: float = 0.15
+    mass_ref: float = 1.0
+    spring_ref: float = 1.0
 
 
 def build_damped_oscillator(config: Optional[OscillatorConfig] = None) -> SystemBundle:
@@ -71,8 +73,8 @@ def build_damped_oscillator(config: Optional[OscillatorConfig] = None) -> System
     def known_f(t: Tensor, x: Tensor, p: Tensor) -> Tensor:
         pos = x[..., 0]
         vel = x[..., 1]
-        mass = p[..., 0]
-        spring_k = p[..., 1]
+        mass = p[..., 0] * cfg.mass_ref
+        spring_k = p[..., 1] * cfg.spring_ref
         omega = torch.sqrt(spring_k / mass)
         dpos = vel
         dvel = (

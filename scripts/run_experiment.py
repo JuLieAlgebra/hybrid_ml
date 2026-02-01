@@ -74,7 +74,16 @@ def main():
     print(f"Using {device}")
 
     # System setup
-    system_cfg = OscillatorConfig(forcing_amps=(0.5, 0.3), forcing_freqs=(0.5, 1.0))
+    mass_range = (0.5, 2.0)
+    spring_range = (0.5, 2.0)
+    mass_ref = 0.5 * (mass_range[0] + mass_range[1])
+    spring_ref = 0.5 * (spring_range[0] + spring_range[1])
+    system_cfg = OscillatorConfig(
+        forcing_amps=(0.5, 0.3),
+        forcing_freqs=(0.5, 1.0),
+        mass_ref=mass_ref,
+        spring_ref=spring_ref,
+    )
     system = SYSTEMS["oscillator"](system_cfg)
     obs_fn = system.obs_fn
     missing_fn = nonlinear_drag_term(
@@ -89,7 +98,7 @@ def main():
     # Data
     train_noise = 0.01
     test_noise = 0.01
-    batch_size = 64
+    batch_size = 256
     x0_train = sample_initial_conditions(
         batch_size=batch_size, pos_range=(-2, 2), vel_range=(-2, 2)
     )
@@ -97,10 +106,18 @@ def main():
         batch_size=batch_size, pos_range=(-3, 3), vel_range=(-3, 3)
     )
     params_train = sample_system_params(
-        batch_size=batch_size, mass_range=(0.5, 2.0), spring_range=(0.5, 2.0)
+        batch_size=batch_size,
+        mass_range=mass_range,
+        spring_range=spring_range,
+        mass_ref=mass_ref,
+        spring_ref=spring_ref,
     )
     params_test = sample_system_params(
-        batch_size=batch_size, mass_range=(0.5, 2.0), spring_range=(0.5, 2.0)
+        batch_size=batch_size,
+        mass_range=mass_range,
+        spring_range=spring_range,
+        mass_ref=mass_ref,
+        spring_ref=spring_ref,
     )
     train_batch = generate_batch(
         system.true_f, obs_fn, x0_train, params_train, t_train, noise_std=train_noise
@@ -124,7 +141,7 @@ def main():
         args.use_saved and maybe_load_model(blackbox, model_dir / "blackbox.pt", device)
     ):
         blackbox = train_model(
-            blackbox, train_loader, obs_fn, device, lr=2e-3, epochs=250
+        blackbox, train_loader, obs_fn, device, lr=2e-3, epochs=400
         )
         save_model(blackbox, model_dir / "blackbox.pt")
     else:
@@ -135,7 +152,7 @@ def main():
         args.use_saved and maybe_load_model(ude_model, model_dir / "ude.pt", device)
     ):
         ude_model = train_model(
-            ude_model, train_loader, obs_fn, device, lr=2e-3, epochs=250
+        ude_model, train_loader, obs_fn, device, lr=2e-3, epochs=400
         )
         save_model(ude_model, model_dir / "ude.pt")
     else:

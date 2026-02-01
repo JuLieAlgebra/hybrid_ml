@@ -65,9 +65,13 @@ def sample_system_params(
     batch_size: int,
     mass_range: tuple[float, float] = (0.5, 2.0),
     spring_range: tuple[float, float] = (0.5, 2.0),
+    mass_ref: float = 1.0,
+    spring_ref: float = 1.0,
     device: torch.device | None = None,
 ) -> Tensor:
-    """Uniformly sample system parameters [mass, spring_k]."""
+    """Uniformly sample nondimensional system parameters [m/m_ref, k/k_ref]."""
     mass = torch.empty(batch_size, 1, device=device).uniform_(*mass_range)
     spring_k = torch.empty(batch_size, 1, device=device).uniform_(*spring_range)
-    return torch.cat([mass, spring_k], dim=-1)
+    mass_nd = mass / mass_ref
+    spring_nd = spring_k / spring_ref
+    return torch.cat([mass_nd, spring_nd], dim=-1)
