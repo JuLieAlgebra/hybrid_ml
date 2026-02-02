@@ -17,12 +17,16 @@ def build_partial_physics_model(system: SystemBundle) -> torch.nn.Module:
 
 
 def build_blackbox_model(system: SystemBundle, hidden: int = 64) -> torch.nn.Module:
-    return BlackBoxODE(state_dim=system.state_dim, hidden=hidden)
+    return BlackBoxODE(
+        state_dim=system.state_dim, param_dim=system.param_dim, hidden=hidden
+    )
 
 
 def build_ude_model(system: SystemBundle, hidden: int = 64) -> torch.nn.Module:
     residual_net = ResidualMLP(
-        in_dim=system.state_dim, out_dim=system.state_dim, hidden=hidden
+        in_dim=system.state_dim + system.param_dim,
+        out_dim=system.state_dim,
+        hidden=hidden,
     )
     residual_mask = torch.tensor([0.0, 1.0])  # only learn drag / acceleration
     return UDE(system.known_f, residual_net, residual_mask=residual_mask)

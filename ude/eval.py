@@ -20,8 +20,9 @@ def rollout_and_score(
 ):
     t = batch.t.to(device)
     x0 = batch.x0.to(device)
+    params = batch.params.to(device)
     y = batch.y.to(device)
-    x_hat = rollout(model, x0, t)
+    x_hat = rollout(model, x0, t, params)
     y_hat = obs_fn(x_hat)
     return {
         "nrmse": nrmse(y_hat, y).item(),

@@ -28,12 +28,15 @@ class ResidualMLP(nn.Module):
 class BlackBoxODE(nn.Module):
     """Fully learned dynamics baseline."""
 
-    def __init__(self, state_dim: int, hidden: int = 64):
+    def __init__(self, state_dim: int, param_dim: int = 0, hidden: int = 64):
         super().__init__()
-        self.model = ResidualMLP(in_dim=state_dim, out_dim=state_dim, hidden=hidden)
+        self.model = ResidualMLP(
+            in_dim=state_dim + param_dim, out_dim=state_dim, hidden=hidden
+        )
 
-    def forward(self, t: Tensor, x: Tensor) -> Tensor:
-        return self.model(x)
+    def forward(self, t: Tensor, x: Tensor, p: Tensor) -> Tensor:
+        inputs = torch.cat([x, p], dim=-1)
+        return self.model(inputs)
 
 
 class UDE(nn.Module):
@@ -53,10 +56,10 @@ class UDE(nn.Module):
         else:
             self.residual_mask = None
 
-    def forward(self, t: Tensor, x: Tensor) -> Tensor:
+    def forward(self, t: Tensor, x: Tensor, p: Tensor) -> Tensor:
         """Known physics can have a time-dependence, but the modeled drag does not."""
-        known_dx = self.known_f(t, x)
-        residual = self.residual_net(x)
+        known_dx = self.known_f(t, x, p)
+        residual = self.residual_net(torch.cat([x, p], dim=-1))
         if self.residual_mask is not None:
             residual = residual * self.residual_mask
         return known_dx + residual
@@ -72,5 +75,5 @@ class FunctionalDynamics(nn.Module):
         super().__init__()
         self.f = f
 
-    def forward(self, t: Tensor, x: Tensor) -> Tensor:
-        return self.f(t, x)
+    def forward(self, t: Tensor, x: Tensor, p: Tensor) -> Tensor:
+        return self.f(t, x, p)
